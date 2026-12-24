@@ -44,11 +44,13 @@ sudo ./scripts/install.sh server 203.0.113.10:51820 10.99.0.1/24
 
 如果存在正在运行的原有 wg0，安装器使用已有配置，确认 Endpoint 端口相同，并在新增节点时热加载独立 Peer。当前版本要求现有源站 Docker 使用 iptables 后端并存在 DOCKER-USER 链。新建 WG 使用 `/24`，每节点拥有独立 `/32`、密钥及 PSK。
 
-管理程序默认绑定源站 `127.0.0.1:8787`，节点同步端点绑定 WireGuard 私网 `:8788`。通过 SSH 本地转发访问控制台，例如：
+管理程序默认绑定源站 `127.0.0.1:18787`（避免与常见本机 8787 服务冲突），节点同步端点绑定 WireGuard 私网 `:18788`。通过 SSH 本地转发访问控制台（本地端口仍可用 8787，转发目标改为 18787），例如：
 
 ```bash
-ssh -N -L 8787:127.0.0.1:8787 admin@203.0.113.10
+ssh -N -L 8787:127.0.0.1:18787 admin@203.0.113.10
 ```
+
+源站管理容器名固定为 `edge-manager-server`；前置机三个容器名固定为 `edge-manager-node`、`edge-manager-pingap`、`edge-manager-crowdsec`（Compose 服务名仍为 `manager`、`pingap`、`crowdsec`，文档中的 `docker compose exec crowdsec` 等命令不受影响）。
 
 管理用户名 `admin`，随机初始密码保存在源站 `/opt/edge-manager/.env`，只允许有权限的管理员读取。前置机的管理员密码独立生成。
 

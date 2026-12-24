@@ -1,8 +1,9 @@
 services:
   manager:
+    container_name: edge-manager-server
     image: ${EDGE_IMAGE:-edge-manager:local}
     network_mode: host
-    command: ["-mode", "server", "-listen", "127.0.0.1:8787", "-sync-listen", "${WG_IP}:8788", "-data", "/data"]
+    command: ["-mode", "server", "-listen", "127.0.0.1:18787", "-sync-listen", "${WG_IP}:18788", "-data", "/data"]
     environment:
       EDGE_PASSWORD: ${EDGE_PASSWORD:?Set a management password}
     volumes:

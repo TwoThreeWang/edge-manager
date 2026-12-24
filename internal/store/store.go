@@ -14,7 +14,7 @@ type Store struct {
 }
 
 func Defaults() State {
-	return State{Settings: Settings{WGAddress: "10.99.0.1/24", Interface: "wg0", SyncURL: "http://10.99.0.1:8788", Timezone: "Asia/Shanghai"}, Accounts: []Account{}, Nodes: []Node{}, Sites: []Site{}, Events: []Event{}}
+	return State{Settings: Settings{WGAddress: "10.99.0.1/24", Interface: "wg0", SyncURL: "http://10.99.0.1:18788", Timezone: "Asia/Shanghai"}, Accounts: []Account{}, Nodes: []Node{}, Sites: []Site{}, Events: []Event{}}
 }
 
 func Open(path string) (*Store, error) {

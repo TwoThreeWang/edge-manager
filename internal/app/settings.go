@@ -49,10 +49,10 @@ func (a *App) settings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if v.SyncURL == "" {
-		v.SyncURL = "http://" + ip.String() + ":8788"
+		v.SyncURL = "http://" + ip.String() + ":18788"
 	}
-	if v.SyncURL != "http://"+ip.String()+":8788" {
-		api.Fail(w, errors.New("同步地址应与 WireGuard 地址一致，使用 HTTP 8788（隧道内）"))
+	if v.SyncURL != "http://"+ip.String()+":18788" {
+		api.Fail(w, errors.New("同步地址应与 WireGuard 地址一致，使用 HTTP 18788（隧道内）"))
 		return
 	}
 	if !a.Demo {

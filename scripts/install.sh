@@ -72,7 +72,7 @@ PY
     firewall-cmd --permanent --zone=edge-wg --change-interface=wg0
     wg_zone=edge-wg
   else wg_zone=$(firewall-cmd --get-zone-of-interface=wg0); fi
-  firewall-cmd --permanent --zone="$wg_zone" --add-port=8788/tcp
+  firewall-cmd --permanent --zone="$wg_zone" --add-port=18788/tcp
   firewall-cmd --reload
   iptables -S DOCKER-USER >/dev/null || { echo 'Docker iptables DOCKER-USER chain is required for direct container routing.'; exit 1; }
   if [[ $(sysctl -n net.ipv4.ip_forward) != 1 ]]; then printf 'net.ipv4.ip_forward=1\n' > /etc/sysctl.d/92-edge-manager.conf; sysctl -p /etc/sysctl.d/92-edge-manager.conf; fi
@@ -81,7 +81,7 @@ PY
     python3 - "$root/data/state.json" "$endpoint" "$wg_address" "$public_key" "$wg_ip" <<'PY'
 import json,sys
 path,endpoint,address,key,ip=sys.argv[1:]
-with open(path,'w') as f: json.dump({'settings':{'endpoint':endpoint,'wg_address':address,'public_key':key,'interface':'wg0','sync_url':f'http://{ip}:8788','timezone':'Asia/Shanghai'},'accounts':[],'sites':[],'nodes':[],'events':[]},f)
+with open(path,'w') as f: json.dump({'settings':{'endpoint':endpoint,'wg_address':address,'public_key':key,'interface':'wg0','sync_url':f'http://{ip}:18788','timezone':'Asia/Shanghai'},'accounts':[],'sites':[],'nodes':[],'events':[]},f)
 PY
   fi
 else
@@ -236,4 +236,4 @@ else
   docker compose up -d manager
 fi
 echo 'Edge Manager installed. Read the admin password from /opt/edge-manager/.env (root only).'
-if [[ $role = server ]]; then echo 'Panel: SSH-forward localhost:8787 to source localhost:8787. Open the cloud firewall UDP port if applicable.'; else echo "Panel: http://$wg_ip:8787 via the WireGuard network."; fi
+if [[ $role = server ]]; then echo 'Panel: SSH-forward local 8787 to source 127.0.0.1:18787. Open the cloud firewall UDP port if applicable.'; else echo "Panel: http://$wg_ip:8787 via the WireGuard network."; fi
