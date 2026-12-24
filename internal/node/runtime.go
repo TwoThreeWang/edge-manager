@@ -126,6 +126,9 @@ func (n *Runtime) poll(ctx context.Context) {
 		n.setError(nil)
 		return
 	}
+	if cfg.NodeLabel == "" {
+		cfg.NodeLabel = n.Join.Name
+	}
 	config, routes, e := pingap.Render(cfg)
 	if e != nil {
 		n.setError(e)

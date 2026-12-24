@@ -17,6 +17,9 @@ type SyncReport struct {
 
 func ConfigFor(st store.State, id string) pingap.Config {
 	v := pingap.Config{Sites: []pingap.ProxySite{}}
+	if n, ok := st.Node(id); ok {
+		v.NodeLabel = n.Name
+	}
 	for _, s := range st.Sites {
 		if s.OriginUnavailable {
 			continue
@@ -32,9 +35,9 @@ func ConfigFor(st store.State, id string) pingap.Config {
 			continue
 		}
 		ac, _ := st.Account(s.Account)
-		v.Sites = append(v.Sites, pingap.ProxySite{ID: s.ID, Domain: s.Domain, Origin: s.Origin, Health: s.Health, GAID: s.GAID, GAPath: s.GAPath, Rate: s.Rate, CachePaths: s.CachePaths, CertToken: ac.ACMEToken})
+		v.Sites = append(v.Sites, pingap.ProxySite{ID: s.ID, Domain: s.Domain, Origin: s.Origin, Health: s.Health, GAID: s.GAID, GAPath: s.GAPath, Rate: s.Rate, CachePaths: s.CachePaths, CertToken: ac.ACMEToken, CertGroup: s.Account})
 	}
-	b, _ := json.Marshal(v.Sites)
+	b, _ := json.Marshal([]any{v.NodeLabel, v.Sites})
 	hash := sha256.Sum256(b)
 	v.Revision = hex.EncodeToString(hash[:])
 	return v
