@@ -52,6 +52,16 @@ async function siteForm(s = {}) {
       ),
       input("非缓存探活路径", "health", s.health || "/health", { req: true }),
       `<div class="section-label full">定时调度</div>`,
+      select(
+        "调度模式",
+        "mode",
+        [
+          ["cf", "固定 Cloudflare Tunnel"],
+          ["edge", "固定前置机（需通过探活）"],
+          ["auto", "按定时自动调度"],
+        ],
+        s.mode || "cf",
+      ),
       input("切至前置机", "start", s.start || "19:30", {
         type: "time",
         req: true,
@@ -101,7 +111,7 @@ async function siteForm(s = {}) {
         .filter(Boolean);
       v.id = s.id || "";
       v.record = s.record || "";
-      v.mode = s.mode || "auto";
+      v.mode = v.mode || s.mode || "cf";
       await api("/api/sites", "POST", v);
       notify("网站配置已保存，等待节点同步。");
     },
