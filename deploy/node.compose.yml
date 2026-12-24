@@ -1,0 +1,47 @@
+services:
+  manager:
+    image: ${EDGE_IMAGE:-edge-manager:local}
+    network_mode: host
+    command: ["-mode", "node", "-listen", "${WG_IP}:8787", "-data", "/data", "-join", "/join.json"]
+    environment:
+      EDGE_PASSWORD: ${EDGE_PASSWORD:?Set a management password}
+    volumes:
+      - ./data:/data
+      - ./join.json:/join.json:ro
+      - /run/edge-manager:/run/edge-manager
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  pingap:
+    image: vicanso/pingap:0.16.0-full
+    network_mode: host
+    environment:
+      TZ: Asia/Shanghai
+      PINGAP_CONF: /opt/pingap/managed.toml
+    command: ["pingap", "-c", "/opt/pingap/managed.toml", "--autorestart"]
+    volumes:
+      - ./pingap_data:/opt/pingap
+    restart: unless-stopped
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.7.8
+    environment:
+      TZ: Asia/Shanghai
+      COLLECTIONS: crowdsecurity/nginx crowdsecurity/http-cve crowdsecurity/base-http-scenarios crowdsecurity/whitelist-good-actors
+      BOUNCER_KEY_firewall: ${BOUNCER_KEY:?Set local bouncer key}
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.d/pingap.yaml:ro
+      - ./crowdsec/pingap-parser.yaml:/etc/crowdsec/parsers/s01-parse/edge-manager-pingap.yaml:ro
+      - ./pingap_data/logs:/var/log/pingap:ro
+      - crowdsec_config:/etc/crowdsec
+      - crowdsec_data:/var/lib/crowdsec/data
+    restart: unless-stopped
+    networks:
+      - security
+networks:
+  security:
+    driver: bridge
+volumes:
+  crowdsec_config:
+  crowdsec_data:

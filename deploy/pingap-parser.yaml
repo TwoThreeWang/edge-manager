@@ -1,0 +1,31 @@
+name: edge-manager/pingap-logs
+description: Parse the generated Pingap JSON access log
+filter: "evt.Line.Labels.type == 'pingap' && UnmarshalJSON(evt.Line.Raw, evt.Unmarshaled, 'pingap') in ['', nil] && evt.Unmarshaled.pingap.remote != nil"
+onsuccess: next_stage
+statics:
+  - meta: service
+    value: http
+  - meta: log_type
+    value: http_access-log
+  - target: evt.StrTime
+    expression: "evt.Unmarshaled.pingap.when"
+  - parsed: remote_addr
+    expression: "evt.Unmarshaled.pingap.remote"
+  - meta: source_ip
+    expression: "evt.Parsed.remote_addr"
+  - parsed: request
+    expression: "evt.Unmarshaled.pingap.uri"
+  - meta: http_path
+    expression: "evt.Parsed.request"
+  - parsed: verb
+    expression: "evt.Unmarshaled.pingap.method"
+  - meta: http_verb
+    expression: "evt.Parsed.verb"
+  - meta: http_status
+    expression: "Sprintf('%v', evt.Unmarshaled.pingap.status)"
+  - meta: target_fqdn
+    expression: "evt.Unmarshaled.pingap.host"
+  - parsed: http_user_agent
+    expression: "evt.Unmarshaled.pingap.user_agent"
+  - meta: http_user_agent
+    expression: "evt.Parsed.http_user_agent"

@@ -1,0 +1,118 @@
+/* Security console */
+.cs-services,
+.cs-tabs,
+.cs-tools,
+.cs-time,
+.cs-policy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cs-services {
+  margin-bottom: 20px;
+}
+.cs-tabs {
+  gap: 18px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-tabs button,
+.cs-link {
+  border: 0;
+  background: none;
+  color: var(--sub);
+  border-radius: 0;
+  padding: 0 5px;
+}
+.cs-tabs button {
+  min-height: 52px;
+  border-bottom: 2px solid transparent;
+}
+.cs-tabs [aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  border-color: var(--accent);
+}
+.cs-tabs button:hover,
+.cs-link:hover {
+  color: var(--accent);
+}
+.cs-tools {
+  padding: 15px 20px 7px;
+}
+.cs-tools input[type="search"] {
+  flex: 1;
+  min-width: 120px;
+  max-width: 320px;
+}
+.cs-tools select {
+  width: auto;
+  max-width: 100%;
+}
+.cs-time {
+  margin-left: auto;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-link {
+  color: var(--accent-dark);
+  font-size: 13px;
+}
+.cs-help,
+.cs-policy p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0 20px 15px;
+}
+.cs-panel td {
+  overflow-wrap: anywhere;
+}
+.cs-panel td:last-child {
+  width: 210px;
+}
+.cs-policy {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 22px;
+}
+.cs-policy h2 {
+  color: var(--sub);
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.cs-policy strong {
+  font-size: 21px;
+}
+.cs-policy p {
+  margin: 8px 0 0;
+}
+.cs-log {
+  font:
+    13px/1.85 ui-monospace,
+    Menlo,
+    monospace;
+  color: #e8ebf3;
+  background: #20232c;
+  margin: 0;
+  padding: 20px;
+  max-height: 55vh;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.cs-log.metrics {
+  white-space: pre;
+}
+.log-warn {
+  color: #ffcd86;
+}
+.log-error {
+  color: #ffa89e;
+}
+.cs-retry {
+  text-align: center;
+  padding-bottom: 20px;
+}
+

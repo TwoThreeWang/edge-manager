@@ -1,0 +1,13 @@
+services:
+  manager:
+    image: ${EDGE_IMAGE:-edge-manager:local}
+    network_mode: host
+    command: ["-mode", "server", "-listen", "127.0.0.1:8787", "-sync-listen", "${WG_IP}:8788", "-data", "/data"]
+    environment:
+      EDGE_PASSWORD: ${EDGE_PASSWORD:?Set a management password}
+    volumes:
+      - ./data:/data
+      - /run/edge-manager:/run/edge-manager
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

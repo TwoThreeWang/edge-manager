@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>登录 · Edge Manager</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/login.js"></script>
+  </head>
+  <body class="login-page">
+    <header class="login-brand">
+      <img src="/logo.svg" alt="" width="31" height="31" />
+      <strong>Edge Manager</strong>
+    </header>
+    <main class="login-shell">
+      <section class="login-card" aria-labelledby="loginTitle">
+        <div class="login-icon" aria-hidden="true">
+          <svg
+            width="25"
+            height="25"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="10" width="16" height="11" rx="3" />
+            <path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3" />
+          </svg>
+        </div>
+        <h1 id="loginTitle">登录管理控制台</h1>
+        <p>使用对应服务器的管理员账号登录。</p>
+        <form id="loginForm" method="post" action="/api/auth/login">
+          <div class="form-group">
+            <label for="username">用户名</label>
+            <input
+              id="username"
+              name="username"
+              value="admin"
+              required
+              autocomplete="username"
+              spellcheck="false"
+              autocapitalize="none"
+            />
+          </div>
+          <div class="form-group">
+            <label for="password">密码</label>
+            <div class="login-password">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                maxlength="1024"
+                placeholder="输入管理员密码"
+              />
+              <button
+                type="button"
+                class="quiet"
+                id="togglePassword"
+                aria-pressed="false"
+                aria-label="显示密码"
+              >
+                显示
+              </button>
+            </div>
+          </div>
+          <p id="loginError" class="login-error" role="alert" hidden></p>
+          <button type="submit" class="primary login-submit" id="loginSubmit">
+            登录
+          </button>
+        </form>
+        <div class="login-help">
+          <strong>首次登录或忘记密码？</strong>
+          <p>通过 SSH 登录安装此管理端的服务器，执行命令并复制等号后的密码。</p>
+          <code>sudo grep '^EDGE_PASSWORD=' /opt/edge-manager/.env</code>
+          <p>需要重置密码时，在服务器运行：</p>
+          <code>sudo edge-manager-reset-password</code>
+        </div>
+      </section>
+      <footer class="login-footer">私有管理控制台 · 自托管</footer>
+    </main>
+  </body>
+</html>

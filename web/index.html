@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Edge Manager · 边缘管理</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/topology.js"></script>
+    <script defer src="/origin.js"></script>
+    <script defer src="/help.js"></script>
+    <script defer src="/security.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="mark" src="/logo.svg" alt="" />
+          <strong>Edge Manager</strong>
+        </div>
+        <div id="modeLabel" class="mode-label">加载中</div>
+        <nav id="nav" aria-label="主导航"></nav>
+        <footer>
+          <span class="footer-mark" aria-hidden="true">EM</span>
+          <span>本地控制台</span><small>v0.2.0</small>
+        </footer>
+      </aside>
+      <main>
+        <header class="topbar">
+          <div id="crumb" class="crumb">管理控制台</div>
+          <div class="top-actions">
+            <span id="demo" class="demo-tag" hidden>本地演示</span
+            ><button
+              id="refresh"
+              class="secondary icon-btn"
+              aria-label="刷新数据"
+            >
+              <svg
+                class="icon"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5m-4 4a8 8 0 0 0 14 5l3-3m0 5v-5h-5"
+                /></svg
+              ><span>刷新</span>
+            </button>
+            <button
+              type="button"
+              id="logout"
+              class="quiet logout-button"
+              hidden
+              aria-label="退出登录"
+            >
+              退出登录
+            </button>
+          </div>
+        </header>
+        <div id="content" class="content" aria-live="polite">
+          <div class="empty">正在读取配置…</div>
+        </div>
+      </main>
+    </div>
+    <dialog
+      id="modal"
+      aria-labelledby="modalTitle"
+      aria-describedby="modalSubtitle"
+    >
+      <form id="modalForm">
+        <div class="dialog-head">
+          <div>
+            <h2 id="modalTitle"></h2>
+            <p id="modalSubtitle"></p>
+          </div>
+          <button type="button" class="close" id="modalClose" aria-label="关闭">
+            <svg
+              class="icon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 5l14 14M19 5 5 19" />
+            </svg>
+          </button>
+        </div>
+        <div id="modalBody" class="dialog-body"></div>
+        <p id="formError" class="form-error" role="alert" hidden></p>
+        <div class="dialog-foot">
+          <button type="button" class="secondary" id="modalCancel">取消</button
+          ><button type="submit" class="primary" id="modalSubmit">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

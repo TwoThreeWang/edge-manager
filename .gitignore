@@ -1,0 +1,7 @@
+/data/
+/demo-server/
+/demo-node/
+.env
+*.join.json
+node-join*.json
+edge-manager
