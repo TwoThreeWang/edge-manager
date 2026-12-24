@@ -137,7 +137,7 @@ func Render(cfg Config) (string, []string, error) {
 
 	var b strings.Builder
 	var locs []string
-	fmt.Fprintf(&b, "[basic]\nname = \"edge-manager\"\nlog_level = \"INFO\"\ncache_max_size = %d\n", defaultDiskCacheMaxMB)
+	fmt.Fprint(&b, "[basic]\nname = \"edge-manager\"\nlog_level = \"INFO\"\n")
 	for _, identity := range groupOrder {
 		g := groups[identity]
 		fmt.Fprintf(&b, "[certificates.%s]\ndomains = %s\nacme = \"lets_encrypt\"\ndns_challenge = true\ndns_provider = \"cf\"\ndns_service_url = %s\n\n", g.name, q(g.domains), q("https://api.cloudflare.com?token="+url.QueryEscape(g.token)))
@@ -175,8 +175,9 @@ func Render(cfg Config) (string, []string, error) {
 		}
 		if len(s.CachePaths) > 0 {
 			cachePlugin := name + "_cache"
-			// The cache directory is created and mounted by the installer.
-			fmt.Fprintf(&b, "[plugins.%s]\ncategory = \"cache\"\ndirectory = \"/opt/pingap/cache\"\nnamespace = %s\nmax_ttl = \"30d\"\nmax_file_size = \"20mb\"\ncheck_cache_control = true\n\n", cachePlugin, q(name))
+			// The cache directory is created and mounted by the installer; file-backend
+			// budgets are configured via directory query parameters (pingap-cache).
+			fmt.Fprintf(&b, "[plugins.%s]\ncategory = \"cache\"\ndirectory = %s\nnamespace = %s\nmax_ttl = \"30d\"\nmax_file_size = \"20mb\"\ncheck_cache_control = true\n\n", cachePlugin, q(fmt.Sprintf("/opt/pingap/cache?max_size=%dmb&inactive=30d", defaultDiskCacheMaxMB)), q(name))
 			for i, path := range s.CachePaths {
 				loc := fmt.Sprintf("%s_cache%d", name, i)
 				locs = append(locs, q(loc))

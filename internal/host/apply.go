@@ -13,7 +13,42 @@ import (
 
 	"edge-manager/internal/pingap"
 	"edge-manager/internal/store"
+	"github.com/pelletier/go-toml/v2"
 )
+
+// serversChanged reports whether Pingap's listener table changed. Pingap hot
+// reloads locations/certs but refuses to add a listener without a restart.
+func listenerProfile(raw any) map[string]map[string]any {
+	profile := map[string]map[string]any{}
+	servers, _ := raw.(map[string]any)
+	for name, v := range servers {
+		entry, ok := v.(map[string]any)
+		if !ok {
+			continue
+		}
+		copied := map[string]any{}
+		for k, val := range entry {
+			if k != "locations" {
+				copied[k] = val
+			}
+		}
+		profile[name] = copied
+	}
+	return profile
+}
+
+func serversChanged(oldData, newData []byte) bool {
+	if len(oldData) == 0 {
+		return false
+	}
+	var oldCfg, newCfg map[string]any
+	if toml.Unmarshal(oldData, &oldCfg) != nil || toml.Unmarshal(newData, &newCfg) != nil {
+		return true
+	}
+	oldServers, _ := json.Marshal(listenerProfile(oldCfg["servers"]))
+	newServers, _ := json.Marshal(listenerProfile(newCfg["servers"]))
+	return !bytes.Equal(oldServers, newServers)
+}
 
 func (h *hostService) applyNode(ctx context.Context, v Request) error {
 	if len(v.Config) > 1<<20 || !strings.Contains(v.Config, "[basic]") {
@@ -119,13 +154,21 @@ func (h *hostService) applyNode(ctx context.Context, v Request) error {
 		_ = h.updateRoutes(ctx, j.ServerKey, append([]string{j.ServerIP + "/32"}, previous...), allowed[1:])
 		return e
 	}
-	if _, e = h.compose(ctx, "up", "-d", "pingap", "crowdsec"); e != nil {
+	restartNeeded := serversChanged(original, merged)
+	_, e = h.compose(ctx, "up", "-d", "pingap", "crowdsec")
+	if e == nil && restartNeeded {
+		_, e = h.compose(ctx, "restart", "pingap")
+	}
+	if e != nil {
 		if len(original) > 0 {
 			_ = store.WriteAtomic(current, original, 0600)
 		} else {
 			_ = os.Remove(current)
 		}
 		_ = h.updateRoutes(ctx, j.ServerKey, append([]string{j.ServerIP + "/32"}, previous...), allowed[1:])
+		if restartNeeded {
+			_, _ = h.compose(ctx, "restart", "pingap")
+		}
 		return e
 	}
 	b, _ = json.Marshal(allowed[1:])

@@ -18,8 +18,7 @@ func TestWildcardCertAndDiskCache(t *testing.T) {
 	}
 	for _, want := range []string{
 		`domains = "*.example.com,example.com"`,
-		`cache_max_size = 4096`,
-		`directory = "/opt/pingap/cache"`,
+		`directory = "/opt/pingap/cache?max_size=4096mb&inactive=30d"`,
 		`check_cache_control = true`,
 		`X-Edge-Node: US-West-1`,
 	} {
@@ -30,7 +29,7 @@ func TestWildcardCertAndDiskCache(t *testing.T) {
 	if strings.Count(out, "[certificates.") != 1 || strings.Count(out, "tok-1") != 1 {
 		t.Fatalf("expected one shared wildcard certificate:\n%s", out)
 	}
-	if strings.Contains(out, "memory://") {
+	if strings.Contains(out, "memory://") || strings.Contains(out, "cache_max_size") {
 		t.Fatal("memory cache should not be rendered")
 	}
 
