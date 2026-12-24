@@ -30,6 +30,19 @@ go run . -demo -mode node -listen 127.0.0.1:8788 -data ./demo-node
 - 现有云端 cloudflared 和德国业务容器保持各自的部署。项目不代理业务流量，Cloudflare 与前置机之间通过每条原有 CNAME 记录更新切换。
 - 持久配置使用原子写入的本地 JSON 文件，权限 0600。单主控场景无需独立数据库服务。管理和证书 Token 不从普通状态接口返回；持久 JSON 和加入包属于敏感文件，备份须妥善保护。
 
+## 日常代码增量升级
+
+已用 `install.sh` 完成首次安装后，日常只修改 Go/JS 代码不需要重跑全量安装器（它每次会做 apt update、重装检查、防火墙与 bouncer 重配）。在代码目录 `git pull` 到最新提交后执行：
+
+```bash
+# 源站（先升）
+sudo ./scripts/upgrade.sh server
+# 前置机（逐台升；升级时自动清除本地已应用版本标记以触发重渲染）
+sudo ./scripts/upgrade.sh node
+```
+
+`scripts/upgrade.sh` 会构建带 BuildKit 模块/编译缓存的新镜像、仅在宿主机二进制内容变化时才替换并重启 `edge-manager-host`，节点只先停止 `manager` 清理版本标记再统一按需拉起变更容器，不动无关服务；节点清除 `node-applied.json` 后重启管理器触发重渲染，若监听配置未变化（`serversChanged` 为假），Pingap 只热加载不重启。仅在新增 apt 包、变更 systemd 单元模板或首次初始化网段/防火墙端口时重跑 `install.sh`。
+
 ## 安装到测试服务器
 
 当前安装器以 Debian、Docker iptables 防火墙后端和原生 wg0 为目标。建议先在干净的 Debian 前置机上试验。源站应已拥有可用的原有 Cloudflare Tunnel CNAME，且云厂商安全组允许 WireGuard UDP 连接。

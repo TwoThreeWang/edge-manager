@@ -1,0 +1,8 @@
+.git
+.gitignore
+demo-server/
+demo-node/
+docs/
+*.md
+node-join*.json
+data/
