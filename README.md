@@ -83,7 +83,7 @@ sudo grep '^EDGE_PASSWORD=' /opt/edge-manager/.env
 sudo ./scripts/install.sh node /secure/path/node-join.json
 ```
 
-节点主动建立 WireGuard 连接，然后拉取网站配置。管理端、Pingap、CrowdSec 检测引擎为容器。WireGuard、firewalld 及 nftables bouncer 由宿主机运行。节点管理界面绑定私网 `http://10.99.0.2:8787`（实际地址以加入包为准），需要从 WireGuard 管理路径访问。
+节点主动建立 WireGuard 连接，然后拉取网站配置。管理端、Pingap、CrowdSec 检测引擎为容器。WireGuard、firewalld 及 nftables bouncer 由宿主机运行。节点管理界面绑定私网 `http://10.99.0.2:18787`（实际地址以加入包为准，与源站面板统一使用 18787 端口），需要从 WireGuard 管理路径访问。
 
 当前节点安装器要求没有未受本项目管理的 wg0；已有手工部署的生产节点应采用新节点先接入、探活后切换 DNS 的迁移方式，以免端口和原有服务冲突。旧定时脚本与本控制器只能由一个负责同一 DNS 记录，请在交接时停止旧任务。
 

@@ -143,7 +143,7 @@ PYIN
   firewall-cmd --permanent --zone=public --add-service=https
   firewall-cmd --permanent --get-zones | grep -qw edge-wg || firewall-cmd --permanent --new-zone=edge-wg
   firewall-cmd --permanent --zone=edge-wg --change-interface=wg0
-  firewall-cmd --permanent --zone=edge-wg --add-port=8787/tcp
+  firewall-cmd --permanent --zone=edge-wg --add-port=18787/tcp
   firewall-cmd --reload
   if ! apt-cache show crowdsec-firewall-bouncer-nftables >/dev/null 2>&1; then
     tmp=$(mktemp); curl -fsSL https://packagecloud.io/install/repositories/crowdsec/crowdsec/script.deb.sh -o "$tmp"; bash "$tmp"; rm -f "$tmp"
@@ -229,11 +229,16 @@ YAML
   else
     docker compose up -d manager crowdsec
   fi
-  for attempt in $(seq 1 30); do if docker compose exec -T crowdsec cscli bouncers list >/dev/null 2>&1; then break; fi; sleep 2; done
+  # LAPI responds before BOUNCER_KEY_firewall registration finishes; wait for the row.
+  for attempt in $(seq 1 45); do
+    if docker compose exec -T crowdsec cscli bouncers list 2>/dev/null | grep -Eq '^firewall[[:space:]]'; then break; fi
+    sleep 2
+  done
   docker compose exec -T crowdsec cscli bouncers list
-  systemctl enable crowdsec-firewall-bouncer; systemctl restart crowdsec-firewall-bouncer
+  systemctl enable crowdsec-firewall-bouncer
+  systemctl restart crowdsec-firewall-bouncer || { journalctl -u crowdsec-firewall-bouncer -n 30 --no-pager || true; exit 1; }
 else
   docker compose up -d manager
 fi
 echo 'Edge Manager installed. Read the admin password from /opt/edge-manager/.env (root only).'
-if [[ $role = server ]]; then echo 'Panel: SSH-forward local 8787 to source 127.0.0.1:18787. Open the cloud firewall UDP port if applicable.'; else echo "Panel: http://$wg_ip:8787 via the WireGuard network."; fi
+if [[ $role = server ]]; then echo 'Panel: SSH-forward local 8787 to source 127.0.0.1:18787. Open the cloud firewall UDP port if applicable.'; else echo "Panel: http://$wg_ip:18787 via the WireGuard network."; fi

@@ -3,7 +3,7 @@ services:
     container_name: edge-manager-node
     image: ${EDGE_IMAGE:-edge-manager:local}
     network_mode: host
-    command: ["-mode", "node", "-listen", "${WG_IP}:8787", "-data", "/data", "-join", "/join.json"]
+    command: ["-mode", "node", "-listen", "${WG_IP}:18787", "-data", "/data", "-join", "/join.json"]
     environment:
       EDGE_PASSWORD: ${EDGE_PASSWORD:?Set a management password}
     volumes:
